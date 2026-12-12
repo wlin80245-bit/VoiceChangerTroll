@@ -1,0 +1,33 @@
+
+name: Build TrollStore IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '5_6120849045620531912.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract source
+        run: unzip -q 5_6120849045620531912.zip -d .
+
+      - name: Install tools
+        run: brew install xcodegen ldid
+
+      - name: Build IPA
+        run: |
+          cd ios_voice_troll/App
+          chmod +x build_ipa.sh
+          ./build_ipa.sh
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoiceChangerTroll-IPA
+          path: ios_voice_troll/App/VoiceChangerTroll_1.0.0.ipa
